@@ -22,6 +22,11 @@ services:
       dockerfile: Dockerfile
       args:
         REQUIREMENTS: production
+    # Sin esto heredan el `development` del .env: ENVIRONMENT sale 'development'
+    # y los respaldos caen en non-prod/development/ en vez de daily/ y weekly/,
+    # además de correr con DEBUG=True (acumula en memoria cada SQL del worker).
+    environment:
+      - DJANGO_SETTINGS_MODULE=pycore.settings.production
     restart: always
 
   celery_beat:
@@ -31,6 +36,11 @@ services:
       dockerfile: Dockerfile
       args:
         REQUIREMENTS: production
+    # Sin esto heredan el `development` del .env: ENVIRONMENT sale 'development'
+    # y los respaldos caen en non-prod/development/ en vez de daily/ y weekly/,
+    # además de correr con DEBUG=True (acumula en memoria cada SQL del worker).
+    environment:
+      - DJANGO_SETTINGS_MODULE=pycore.settings.production
     restart: always
 
   frontend:
