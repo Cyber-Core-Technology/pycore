@@ -155,6 +155,23 @@ class DevolucionSerializer(serializers.ModelSerializer):
 
 # ── Requests ──────────────────────────────────────────────────────────────────
 
+class ExtraDeLineaRequestSerializer(serializers.Serializer):
+    """Un extra aplicado a una línea, tal como lo manda el mostrador.
+
+    `veces` cuenta las aplicaciones de TODA la línea —«2 malteadas, una con
+    proteína» es una vez—; un extra por peso llega con `cantidad`, en unidad
+    base del insumo. El precio no viaja: lo pone el servidor desde el
+    catálogo, que es lo que impide cobrar un extra a un precio inventado.
+    """
+    id_extra = serializers.UUIDField()
+    veces = serializers.DecimalField(
+        max_digits=12, decimal_places=4, required=False,
+    )
+    cantidad = serializers.DecimalField(
+        max_digits=12, decimal_places=4, required=False,
+    )
+
+
 class ItemVentaRequestSerializer(serializers.Serializer):
     id_producto = serializers.UUIDField()
     id_variante = serializers.UUIDField(required=False, allow_null=True)
@@ -175,6 +192,21 @@ class ItemVentaRequestSerializer(serializers.Serializer):
     notas = serializers.CharField(
         max_length=255, required=False, default='', allow_blank=True
     )
+    # Lo que el cliente pidió encima, y la decisión de no cobrar el envase.
+    #
+    # Los dos los mandaba el mostrador desde que existen y NINGUNO estaba
+    # declarado aquí, así que DRF los tiraba sin decir nada y el servicio
+    # —que sí los lee— recibía siempre la lista vacía y el `False`. Las
+    # consecuencias eran las dos caras de la misma moneda, y las dos en
+    # dinero: un extra se veía en el ticket, sumaba en la pantalla y NO se
+    # cobraba ni descontaba su insumo; y el depósito de envase se cobraba
+    # siempre, también cuando el cajero lo había quitado porque el cliente
+    # traía su casco — y peor, también cuando nunca lo encendió, porque la
+    # línea nace con el cargo apagado. Es el defecto que ya costó los datos
+    # SAT del producto y el `modo` contra `modo_activo`: cada mitad está bien
+    # por su lado y en medio no hay nadie.
+    extras = ExtraDeLineaRequestSerializer(many=True, required=False, default=list)
+    omitir_cargo_extra = serializers.BooleanField(required=False, default=False)
 
 
 class CrearVentaRequestSerializer(serializers.Serializer):
