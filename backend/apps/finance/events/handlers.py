@@ -68,7 +68,10 @@ class OnCompraRecibidaHandler(BaseEventHandler):
 
         try:
             empresa = Empresa.objects.get(id_empresa=payload['id_empresa'])
-            compra = Compra.objects.get(id=payload['compra_id'])
+            # `pk`, no `id`: la llave de Compra es `id_compra` (misma trampa
+            # que Venta). Con `id=` toda compra recibida tronaba con
+            # FieldError y se quedaba sin su CxP.
+            compra = Compra.objects.get(pk=payload['compra_id'], empresa=empresa)
             service = CxPService(empresa=empresa)
             cxp = service.crear_desde_compra(compra)
             logger.info(f"[Finance] ✅ CxP creada desde compra {payload['folio']}: {cxp.folio}")
